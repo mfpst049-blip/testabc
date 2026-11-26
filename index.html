@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黑水溝：1780 — 清代臺灣移民生存模擬</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Serif TC (古風明體) 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F5EFE6',
+                        paperDark: '#E8DEC8',
+                        ink: '#2C241E',
+                        inkLight: '#5C4D41',
+                        stampRed: '#B83B2B',
+                        porcelainBlue: '#2B5B84',
+                        goldAccent: '#C59B27',
+                        jadeGreen: '#2E6B56'
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 宣紙材質與古地圖背景紋理 */
+        body {
+            background-color: #EFE5D5;
+            background-image: 
+                radial-gradient(circle at 50% 45%, rgba(250, 246, 238, 0.7) 0%, rgba(226, 212, 187, 0.85) 100%),
+                radial-gradient(rgba(44, 36, 30, 0.05) 1px, transparent 0),
+                radial-gradient(rgba(184, 59, 43, 0.03) 1px, transparent 0);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+            background-position: 0 0, 0 0, 12px 12px;
+            color: #2C241E;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow: hidden; /* 單一畫面免捲動 */
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        /* 宣紙四周古籍暗角 */
+        .parchment-vignette {
+            background: radial-gradient(ellipse at center, transparent 55%, rgba(92, 70, 48, 0.22) 100%);
+        }
+
+        /* 古典雙線邊框與立體紙感 */
+        .ancient-border {
+            border: 2px solid #3A2E25;
+            box-shadow: 
+                inset 0 0 0 3px #FAF6EE, 
+                inset 0 0 0 4.5px rgba(139, 108, 76, 0.45), 
+                0 12px 28px -6px rgba(44, 36, 30, 0.22),
+                0 4px 10px -2px rgba(44, 36, 30, 0.1);
+        }
+
+        /* 卡片四角古典裝飾 */
+        .corner-ornament {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: #B83B2B;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        /* 階段插畫圓框背景主題 */
+        .stage-theme-1 {
+            background: radial-gradient(circle at 50% 35%, #4A7A9C 0%, #1F3F5B 75%, #12263A 100%);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(43, 91, 132, 0.28);
+        }
+        .stage-theme-2 {
+            background: radial-gradient(circle at 50% 35%, #5C9479 0%, #2B5944 75%, #1B3B2C 100%);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(46, 107, 86, 0.28);
+        }
+        .stage-theme-3 {
+            background: radial-gradient(circle at 50% 35%, #D47A5B 0%, #9E3829 75%, #5E1D14 100%);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(184, 59, 43, 0.28);
+        }
+
+        /* 背景水波微幅漂浮動畫 */
+        @keyframes gentleWave {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(-14px); }
+        }
+        .animate-wave-slow {
+            animation: gentleWave 9s ease-in-out infinite;
+        }
+
+        /* 史料錦囊未讀時的柔和金光提示 */
+        @keyframes knowledgeGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(197, 155, 39, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(197, 155, 39, 0); }
+        }
+        .knowledge-pulse {
+            animation: knowledgeGlow 2.2s infinite;
+        }
+
+        /* 印章質感樣式 */
+        .seal-stamp {
+            border: 3px solid #B83B2B;
+            color: #B83B2B;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            transform: rotate(-3deg);
+            box-shadow: inset 0 0 0 1px rgba(184, 59, 43, 0.3);
+            background: rgba(184, 59, 43, 0.05);
+        }
+
+        /* 負面扣血震動動畫 */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-6px, 3px) rotate(-0.8deg); }
+            30% { transform: translate(6px, -3px) rotate(0.8deg); }
+            45% { transform: translate(-5px, -2px) rotate(-0.5deg); }
+            60% { transform: translate(5px, 2px) rotate(0.5deg); }
+            75% { transform: translate(-3px, 1px) rotate(-0.2deg); }
+        }
+        .animate-shake {
+            animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* 紅光閃爍覆蓋層 */
+        @keyframes redFlash {
+            0% { opacity: 0.45; }
+            100% { opacity: 0; }
+        }
+        .flash-red-overlay {
+            animation: redFlash 0.5s ease-out forwards;
+        }
+
+        /* 飄浮數值變化動畫 (+15 / -20) */
+        @keyframes floatDelta {
+            0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+            20% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+            80% { opacity: 1; transform: translateY(-18px) scale(1); }
+            100% { opacity: 0; transform: translateY(-26px) scale(0.95); }
+        }
+        .delta-float {
+            animation: floatDelta 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+
+        /* 預告光點呼吸動畫 */
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+        .preview-dot-active {
+            animation: dotPulse 0.9s infinite ease-in-out;
+        }
+
+        /* 卡片進場與滑動過渡 */
+        .card-transition {
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+        }
+
+        /* 自訂圖鑑捲軸 */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #E8DEC8;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #8C7A6B;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between p-2 sm:p-4 relative select-none">
+
+    <!-- 古地圖與水墨海浪氛圍背景層 -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- 四周暗角 -->
+        <div class="absolute inset-0 parchment-vignette"></div>
+        <!-- 古地圖裝飾 SVG（羅盤、航線、臺灣輪廓與水墨波浪） -->
+        <svg class="w-full h-full opacity-[0.14]" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <!-- 經緯古地圖格線 -->
+            <g stroke="#5C4D41" stroke-width="0.8" stroke-dasharray="6 8" opacity="0.5">
+                <line x1="0" y1="220" x2="1440" y2="220"/>
+                <line x1="0" y1="450" x2="1440" y2="450"/>
+                <line x1="0" y1="680" x2="1440" y2="680"/>
+                <line x1="360" y1="0" x2="360" y2="900"/>
+                <line x1="720" y1="0" x2="720" y2="900"/>
+                <line x1="1080" y1="0" x2="1080" y2="900"/>
+            </g>
+            <!-- 左上角古風羅盤 -->
+            <g transform="translate(150, 190)" stroke="#2C241E" fill="none">
+                <circle cx="0" cy="0" r="88" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="76" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="0" cy="0" r="16" stroke-width="1.5"/>
+                <polygon points="0,-82 10,-16 0,-26 -10,-16" fill="#B83B2B" stroke="none"/>
+                <polygon points="0,82 10,16 0,26 -10,16" fill="#2C241E" stroke="none"/>
+                <polygon points="82,0 16,10 26,0 16,-10" fill="#2C241E" stroke="none"/>
+                <polygon points="-82,0 -16,10 -26,0 -16,-10" fill="#2C241E" stroke="none"/>
+                <text x="-7" y="-94" fill="#2C241E" font-size="18" font-family="Noto Serif TC" font-weight="bold">北</text>
+            </g>
+            <!-- 右側手繪風臺灣古地圖輪廓 -->
+            <path d="M1230,170 C1275,190 1310,260 1300,360 C1292,445 1265,535 1230,620 C1205,675 1175,705 1155,680 C1130,645 1120,560 1130,470 C1140,375 1170,255 1205,195 C1215,178 1222,167 1230,170 Z"
+                  fill="#8C7A6B" fill-opacity="0.22" stroke="#2C241E" stroke-width="2.5"/>
+            <!-- 左側福建海岸線 -->
+            <path d="M-20,120 C70,180 120,270 95,380 C70,480 110,580 50,720 L-20,760 Z"
+                  fill="#8C7A6B" fill-opacity="0.18" stroke="#2C241E" stroke-width="2"/>
+            <!-- 橫渡黑水溝虛線航道 -->
+            <path d="M105,360 Q620,270 1128,430" fill="none" stroke="#B83B2B" stroke-width="3" stroke-dasharray="10 10"/>
+            <!-- 底部水墨海浪紋 -->
+            <g class="animate-wave-slow" fill="#2B5B84" fill-opacity="0.32">
+                <path d="M-50,820 Q120,765 290,820 T630,820 T970,820 T1310,820 T1550,820 L1550,920 L-50,920 Z"/>
+            </g>
+            <g fill="#2C241E" fill-opacity="0.18">
+                <path d="M-50,855 Q160,810 360,855 T760,855 T1160,855 T1560,855 L1560,920 L-50,920 Z"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- 扣血紅光閃爍層 -->
+    <div id="damage-flash" class="fixed inset-0 bg-stampRed pointer-events-none opacity-0 z-50"></div>
+
+    <!-- 解鎖歷史詞條通知 Toast -->
+    <div id="unlock-toast" class="fixed top-16 right-3 sm:right-6 z-50 transform translate-x-[130%] transition-transform duration-300 ease-out pointer-events-none">
+        <div class="bg-[#2C241E] text-[#F5EFE6] border-2 border-goldAccent rounded-xl px-4 py-2.5 shadow-xl flex items-center gap-3">
+            <span class="text-2xl">📜</span>
+            <div>
+                <div class="text-xs text-goldAccent font-bold tracking-wider">解鎖歷史詞條！</div>
+                <div id="unlock-toast-title" class="text-sm sm:text-base font-serif font-bold text-white">黑水溝</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 頂部固定 HUD ================= -->
+    <header class="w-full max-w-3xl mx-auto flex flex-col gap-2 z-10">
+        <!-- 第一列：遊戲標題、年代進度條、圖鑑與音效鈕 -->
+        <div class="flex items-center justify-between bg-[#FAF5EB]/95 border-2 border-ink/30 rounded-2xl px-3 py-1.5 shadow-md backdrop-blur-xs">
+            <div class="flex items-center gap-2">
+                <span class="bg-stampRed text-paper font-serif font-bold text-xs sm:text-sm px-2.5 py-0.5 rounded shadow-xs tracking-wider">乾隆四十五年</span>
+                <h1 class="font-serif font-black text-base sm:text-lg tracking-wider text-ink">黑水溝：1780</h1>
+            </div>
+
+            <!-- 回合與年代進度 -->
+            <div class="hidden sm:flex flex-col items-center flex-1 max-w-xs mx-3">
+                <div class="flex justify-between w-full text-xs font-bold text-inkLight mb-0.5">
+                    <span id="stage-label" class="text-porcelainBlue">第一階段：橫渡黑水溝</span>
+                    <span id="year-label">1780年 (第 1/20 年)</span>
+                </div>
+                <div class="w-full h-2 bg-ink/15 rounded-full overflow-hidden">
+                    <div id="turn-progress" class="h-full bg-porcelainBlue transition-all duration-300 rounded-full" style="width: 5%;"></div>
+                </div>
+            </div>
+
+            <!-- 右側功能按鈕 -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="切換音效" class="p-1.5 sm:px-2.5 sm:py-1 bg-paper hover:bg-white border border-ink/30 rounded-lg text-sm font-bold text-ink transition active:scale-95">
+                    🔊
+                </button>
+                <button onclick="openEncyclopedia()" class="flex items-center gap-1.5 bg-porcelainBlue hover:bg-[#22496B] text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold shadow transition active:scale-95">
+                    <span>📖 歷史圖鑑</span>
+                    <span id="codex-counter" class="bg-goldAccent text-ink px-1.5 py-0.2 rounded-full text-xs font-black">0/10</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版年代進度列 -->
+        <div class="flex sm:hidden items-center justify-between bg-paperDark/70 rounded-lg px-2.5 py-1 text-xs font-bold">
+            <span id="stage-label-mobile" class="text-porcelainBlue">第一階段：橫渡黑水溝</span>
+            <span id="year-label-mobile" class="text-ink">1780年 (1/20)</span>
+        </div>
+
+        <!-- 第二列：四大生存指標 HUD -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3 bg-paper/95 ancient-border rounded-2xl p-2 sm:p-2.5">
+            <!-- 指標 1：體力 -->
+            <div class="relative flex flex-col items-center">
+                <!-- 預告光點容器 -->
+                <div class="h-4 flex items-center justify-center mb-0.5">
+                    <span id="dot-health" class="rounded-full bg-goldAccent shadow-[0_0_8px_#C59B27] transition-all duration-150 opacity-0 w-0 h-0"></span>
+                </div>
+                <div class="flex items-center gap-1 text-xs sm:text-sm font-bold text-ink">
+                    <span>❤️</span><span>體力</span>
+                </div>
+                <div class="w-full h-2.5 bg-ink/15 rounded-full overflow-hidden mt-1 border border-ink/20">
+                    <div id="bar-health" class="h-full bg-stampRed transition-all duration-300 rounded-full" style="width: 50%;"></div>
+                </div>
+                <div class="text-xs font-black mt-0.5 text-ink" id="val-health">50</div>
+                <div id="float-health" class="absolute top-6 font-black text-base sm:text-lg z-20"></div>
+            </div>
+
+            <!-- 指標 2：銀兩 -->
+            <div class="relative flex flex-col items-center">
+                <div class="h-4 flex items-center justify-center mb-0.5">
+                    <span id="dot-money" class="rounded-full bg-goldAccent shadow-[0_0_8px_#C59B27] transition-all duration-150 opacity-0 w-0 h-0"></span>
+                </div>
+                <div class="flex items-center gap-1 text-xs sm:text-sm font-bold text-ink">
+                    <span>💰</span><span>銀兩</span>
+                </div>
+                <div class="w-full h-2.5 bg-ink/15 rounded-full overflow-hidden mt-1 border border-ink/20">
+                    <div id="bar-money" class="h-full bg-goldAccent transition-all duration-300 rounded-full" style="width: 50%;"></div>
+                </div>
+                <div class="text-xs font-black mt-0.5 text-ink" id="val-money">50</div>
+                <div id="float-money" class="absolute top-6 font-black text-base sm:text-lg z-20"></div>
+            </div>
+
+            <!-- 指標 3：宗族 (雙面刃提示) -->
+            <div class="relative flex flex-col items-center">
+                <div class="h-4 flex items-center justify-center mb-0.5">
+                    <span id="dot-clan" class="rounded-full bg-goldAccent shadow-[0_0_8px_#C59B27] transition-all duration-150 opacity-0 w-0 h-0"></span>
+                </div>
+                <div class="flex items-center gap-1 text-xs sm:text-sm font-bold text-ink" title="注意：宗族過低孤立無援，過高(100)會引發分類械鬥！">
+                    <span>🤝</span><span>宗族</span><span class="text-[10px] text-stampRed font-black">⚠</span>
+                </div>
+                <div class="w-full h-2.5 bg-ink/15 rounded-full overflow-hidden mt-1 border border-ink/20 relative">
+                    <div id="bar-clan" class="h-full bg-jadeGreen transition-all duration-300 rounded-full" style="width: 50%;"></div>
+                    <!-- 右側警戒線 -->
+                    <div class="absolute right-0 top-0 bottom-0 w-1 bg-stampRed/70"></div>
+                </div>
+                <div class="text-xs font-black mt-0.5 text-ink" id="val-clan">50</div>
+                <div id="float-clan" class="absolute top-6 font-black text-base sm:text-lg z-20"></div>
+            </div>
+
+            <!-- 指標 4：官府 -->
+            <div class="relative flex flex-col items-center">
+                <div class="h-4 flex items-center justify-center mb-0.5">
+                    <span id="dot-gov" class="rounded-full bg-goldAccent shadow-[0_0_8px_#C59B27] transition-all duration-150 opacity-0 w-0 h-0"></span>
+                </div>
+                <div class="flex items-center gap-1 text-xs sm:text-sm font-bold text-ink">
+                    <span>⚖️</span><span>官府</span>
+                </div>
+                <div class="w-full h-2.5 bg-ink/15 rounded-full overflow-hidden mt-1 border border-ink/20">
+                    <div id="bar-gov" class="h-full bg-porcelainBlue transition-all duration-300 rounded-full" style="width: 50%;"></div>
+                </div>
+                <div class="text-xs font-black mt-0.5 text-ink" id="val-gov">50</div>
+                <div id="float-gov" class="absolute top-6 font-black text-base sm:text-lg z-20"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= 中央核心遊戲區 ================= -->
+    <main class="flex-1 w-full max-w-2xl mx-auto flex flex-col items-center justify-center my-1 sm:my-2 relative min-h-0">
+        
+        <!-- 延遲投資狀態提示條（例如八堡圳施工中） -->
+        <div id="investment-banner" class="hidden w-full mb-1.5 bg-porcelainBlue/15 border border-porcelainBlue/40 text-porcelainBlue rounded-xl px-3 py-1 text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <span>🌊</span>
+            <span id="investment-text">八堡圳修築中：將於 2 年後迎來豐收！</span>
+        </div>
+
+        <!-- 主事件卡片 -->
+        <div id="event-card" class="w-full flex-1 max-h-[455px] bg-gradient-to-b from-[#FCF9F2] to-[#F3E9D8] ancient-border rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative card-transition">
+            
+            <!-- 四角中式古典邊框飾紋 -->
+            <span class="corner-ornament top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-md"></span>
+            <span class="corner-ornament top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-md"></span>
+            <span class="corner-ornament bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-md"></span>
+            <span class="corner-ornament bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-md"></span>
+
+            <!-- 卡片頂部標籤與「史料錦囊」小知識按鈕 -->
+            <div class="flex items-center justify-between gap-2 border-b border-ink/15 pb-2.5 z-10">
+                <div class="flex items-center gap-2">
+                    <span id="card-tag" class="text-xs font-bold px-2.5 py-1 rounded-full bg-ink/10 text-ink border border-ink/15">1780年 · 福建廈門港</span>
+                </div>
+                <!-- 背景小知識按鈕（閱讀加體力） -->
+                <button id="knowledge-btn" onclick="openKnowledgeModal()" class="knowledge-pulse flex items-center gap-1.5 bg-gradient-to-r from-[#FFF7DF] to-[#F5E1A4] hover:from-[#F5E1A4] hover:to-[#EBD080] text-ink border-2 border-goldAccent px-3 py-1 rounded-full text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                    <span>📜</span>
+                    <span id="knowledge-btn-label">背景小知識</span>
+                    <span id="knowledge-reward-badge" class="bg-stampRed text-white text-[11px] font-black px-1.5 py-0.2 rounded-full">❤️+3</span>
+                </button>
+            </div>
+
+            <!-- 卡片中央視覺與情境敘述 -->
+            <div class="flex-1 flex flex-col items-center justify-center text-center my-2 px-1 sm:px-3 overflow-y-auto z-10">
+                <!-- 精緻圓形古風插畫徽章（依階段自動變換背景光暈） -->
+                <div id="card-illustration-frame" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full stage-theme-1 border-[3px] border-[#D7B97B] flex items-center justify-center mb-3 shrink-0 transition-all duration-500">
+                    <div class="absolute inset-1 rounded-full border border-white/25 pointer-events-none"></div>
+                    <span id="card-illustration" class="text-4xl sm:text-5xl drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]">⛵</span>
+                </div>
+                <h2 id="card-title" class="font-serif font-black text-xl sm:text-2xl text-ink mb-2 tracking-wide">
+                    唐山過台灣，心肝結歸丸
+                </h2>
+                <p id="card-desc" class="text-sm sm:text-base text-ink/90 leading-relaxed max-w-lg font-medium">
+                    家鄉連年饑荒，田地不足糊口。聽聞臺灣土地肥沃，但清廷頒布《渡臺禁令》，申請官方「照單」既貴又難。你決定如何啟程？
+                </p>
+            </div>
+
+            <!-- 決策按鈕區 (支援 Hover 預覽與點擊) -->
+            <div id="choices-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 pt-3 border-t border-ink/15 z-10">
+                <!-- 左選項按鈕 -->
+                <button id="btn-left"
+                    onmouseenter="previewChoice('left')"
+                    onmouseleave="clearPreview()"
+                    ontouchstart="previewChoice('left')"
+                    ontouchend="clearPreview()"
+                    onclick="makeChoice('left')"
+                    class="group relative flex items-center justify-between bg-gradient-to-b from-[#FAF5EB] to-[#E9DEC9] hover:from-porcelainBlue hover:to-[#1F4566] hover:text-white border-2 border-ink/35 hover:border-porcelainBlue rounded-2xl p-3 sm:p-3.5 text-left transition-all duration-150 active:scale-95 shadow-[0_3px_0_rgba(44,36,30,0.2)] hover:shadow-[0_4px_12px_rgba(43,91,132,0.35)]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-porcelainBlue/15 text-porcelainBlue group-hover:bg-white/20 group-hover:text-white flex items-center justify-center font-black text-xs shrink-0 transition">←</span>
+                        <span id="btn-left-text" class="font-bold text-sm sm:text-base leading-snug">花重金託關係申請合法照單</span>
+                    </div>
+                </button>
+
+                <!-- 右選項按鈕 -->
+                <button id="btn-right"
+                    onmouseenter="previewChoice('right')"
+                    onmouseleave="clearPreview()"
+                    ontouchstart="previewChoice('right')"
+                    ontouchend="clearPreview()"
+                    onclick="makeChoice('right')"
+                    class="group relative flex items-center justify-between bg-gradient-to-b from-[#FAF5EB] to-[#E9DEC9] hover:from-stampRed hover:to-[#8F2A1D] hover:text-white border-2 border-ink/35 hover:border-stampRed rounded-2xl p-3 sm:p-3.5 text-left transition-all duration-150 active:scale-95 shadow-[0_3px_0_rgba(44,36,30,0.2)] hover:shadow-[0_4px_12px_rgba(184,59,43,0.35)]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-stampRed/15 text-stampRed group-hover:bg-white/20 group-hover:text-white flex items-center justify-center font-black text-xs shrink-0 transition">→</span>
+                        <span id="btn-right-text" class="font-bold text-sm sm:text-base leading-snug">找「客頭」包辦偷渡橫渡黑水溝</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 即時歷史短評覆蓋區 (選擇後立刻彈出) -->
+            <div id="feedback-panel" class="hidden absolute inset-0 bg-[#FAF6EE]/98 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center z-20 animate-fadeIn">
+                <div class="seal-stamp px-3 py-1 rounded text-sm mb-3">史實因果</div>
+                <div id="feedback-icon" class="text-4xl sm:text-5xl mb-3">📜</div>
+                <p id="feedback-text" class="font-serif font-bold text-lg sm:text-xl text-ink leading-relaxed max-w-md mb-5">
+                    你躲在悶熱的船艙底差點窒息，但成功避開清軍盤查上岸了！
+                </p>
+                <div class="flex flex-col items-center gap-2">
+                    <button id="next-turn-btn" onclick="proceedNextTurn()" class="bg-porcelainBlue hover:bg-[#1E4363] text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition active:scale-95 text-sm sm:text-base flex items-center gap-2">
+                        <span>繼續前行</span>
+                        <span id="auto-next-timer" class="text-xs bg-white/20 px-2 py-0.5 rounded-full">1.5s</span>
+                    </button>
+                    <span class="text-xs text-inkLight">點擊按鈕、按空白鍵或稍候自動進入下一年</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 底部操作提示列 ================= -->
+    <footer class="w-full max-w-2xl mx-auto text-center text-xs text-inkLight py-1 flex items-center justify-between px-2 z-10">
+        <span>💡 提示：點擊「背景小知識」閱讀可回復體力 ❤️+3；游標移至選項可預覽變動光點</span>
+        <span class="hidden sm:inline font-serif font-bold text-ink">目標：存活 20 年 (1780-1799)</span>
+    </footer>
+
+    <!-- ================= 史料錦囊（背景小知識）Modal ================= -->
+    <div id="knowledge-modal" class="hidden fixed inset-0 bg-ink/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-[#FCF9F2] to-[#F1E6D2] ancient-border rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative">
+            <!-- 裝飾標頭 -->
+            <div class="flex items-center justify-between border-b-2 border-goldAccent/40 pb-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl bg-goldAccent/20 border border-goldAccent flex items-center justify-center text-2xl">📜</span>
+                    <div>
+                        <div class="text-xs font-black text-stampRed tracking-wider">史料錦囊 · 歷史背景解說</div>
+                        <h3 id="knowledge-modal-title" class="font-serif font-black text-lg sm:text-xl text-ink">渡臺禁令與照單制度</h3>
+                    </div>
+                </div>
+                <button onclick="closeKnowledgeModal()" class="w-8 h-8 rounded-full bg-ink/10 hover:bg-stampRed hover:text-white font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 閱讀獎勵即時提示條 -->
+            <div id="knowledge-bonus-banner" class="mb-3 bg-jadeGreen/15 border border-jadeGreen/40 text-jadeGreen rounded-xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <span>✨</span>
+                <span id="knowledge-bonus-text">認真閱讀史料，獲得生存智慧！體力 +3 ❤️</span>
+            </div>
+
+            <!-- 歷史小知識內文 -->
+            <div class="bg-[#FAF6EE] border border-ink/15 rounded-2xl p-4 mb-3.5 shadow-inner">
+                <p id="knowledge-modal-content" class="text-sm sm:text-base text-ink leading-relaxed font-medium">
+                    內容載入中...
+                </p>
+            </div>
+
+            <!-- 老師課堂引導 / 延伸思考 -->
+            <div class="bg-porcelainBlue/10 border-l-4 border-porcelainBlue rounded-r-xl p-3 mb-5">
+                <div class="text-xs font-black text-porcelainBlue mb-1">👩‍🏫 課堂討論小提示</div>
+                <p id="knowledge-modal-tip" class="text-xs sm:text-sm text-ink/90 leading-relaxed">
+                    提示載入中...
+                </p>
+            </div>
+
+            <button onclick="closeKnowledgeModal()" class="w-full bg-porcelainBlue hover:bg-[#1E4363] text-white font-serif font-bold text-base py-2.5 rounded-2xl shadow-md transition active:scale-95">
+                我瞭解了，返回做抉擇！
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= 開場教學導引 Modal ================= -->
+    <div id="intro-modal" class="fixed inset-0 bg-ink/75 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="bg-paper ancient-border rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl">
+            <div class="inline-block seal-stamp px-3 py-1 text-sm mb-2">乾隆四十五年 · 渡臺記</div>
+            <h2 class="font-serif font-black text-2xl sm:text-3xl text-ink mb-3">《黑水溝：1780》</h2>
+            <p class="text-sm sm:text-base text-ink/90 leading-relaxed mb-4 text-left bg-paperDark/60 p-3.5 rounded-2xl border border-ink/15">
+                1780 年，你是一名來自福建的年輕漢人。為了尋求生機，你決定橫渡險惡的「黑水溝」前往臺灣拓墾。<br><br>
+                在這 <strong>20 年（20 回合）</strong> 中，你必須平衡四大生存指標：
+                <span class="block mt-1.5 font-bold text-ink">
+                    ❤️ 體力（健康） ｜ 💰 銀兩（生計）<br>
+                    🤝 宗族（凝聚） ｜ ⚖️ 官府（秩序）
+                </span>
+            </p>
+            <div class="bg-stampRed/10 border border-stampRed/30 rounded-xl p-2.5 text-xs sm:text-sm text-stampRed font-bold mb-5">
+                ⚠️ 特別注意：「宗族」過低會孤立無援，但若衝到 100 滿格，將因勢力過度膨脹而引發「分類械鬥」慘敗！
+            </div>
+            <button onclick="startGame()" class="w-full bg-stampRed hover:bg-[#992E20] text-white font-serif font-bold text-lg py-3 rounded-2xl shadow-lg transition transform active:scale-95">
+                揚帆啟程，橫渡黑水溝！
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= 結局結算印章卡 Modal ================= -->
+    <div id="ending-modal" class="hidden fixed inset-0 bg-ink/80 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="bg-[#FAF6EE] ancient-border rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl relative overflow-hidden">
+            <!-- 右上角古風印章 -->
+            <div id="ending-stamp" class="seal-stamp inline-block px-4 py-1.5 text-base sm:text-lg mb-3">
+                客死異鄉
+            </div>
+
+            <div id="ending-icon" class="text-5xl sm:text-6xl mb-2">🪦</div>
+            <h2 id="ending-title" class="font-serif font-black text-2xl sm:text-3xl text-ink mb-1">
+                魂斷黑水溝
+            </h2>
+            <p id="ending-years" class="text-sm font-bold text-porcelainBlue mb-3">
+                存活時間：1780年 ～ 1782年（共撐過 2 年）
+            </p>
+
+            <!-- 結局情境描述 -->
+            <p id="ending-desc" class="text-sm sm:text-base text-ink/90 leading-relaxed mb-4">
+                黑水溝風浪無情，偷渡船隻在暗流中翻覆，你未能踏上臺灣的土地。
+            </p>
+
+            <!-- 歷史百科解析框 -->
+            <div class="bg-paperDark/90 border-2 border-ink/25 rounded-2xl p-3.5 text-left mb-5">
+                <div class="flex items-center gap-1.5 text-xs font-black text-stampRed mb-1">
+                    <span>📚 歷史課本小百科：</span>
+                    <span id="ending-history-term" class="underline">渡臺禁令與黑水溝</span>
+                </div>
+                <p id="ending-history-note" class="text-xs sm:text-sm text-ink leading-relaxed">
+                    清領前期頒布《渡臺禁令》，限制漢人來臺且禁止攜帶家眷。許多貧苦百姓只好冒險找「客頭」偷渡，橫渡水流湍急、深不見底的臺灣海峽（俗稱黑水溝），俗諺「十去六死三留一回頭」正是當時寫照。
+                </p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="openEncyclopedia()" class="flex-1 bg-porcelainBlue hover:bg-[#1E4363] text-white font-bold py-3 rounded-2xl shadow transition active:scale-95 text-sm sm:text-base">
+                    📖 查看歷史圖鑑
+                </button>
+                <button onclick="resetGameInstant()" class="flex-1 bg-stampRed hover:bg-[#992E20] text-white font-serif font-bold py-3 rounded-2xl shadow-lg transition active:scale-95 text-sm sm:text-base">
+                    🔄 1秒重新開局
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 歷史事件圖鑑 Modal ================= -->
+    <div id="codex-modal" class="hidden fixed inset-0 bg-ink/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-paper ancient-border rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col p-4 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b-2 border-ink/20 pb-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    <div>
+                        <h3 class="font-serif font-black text-xl text-ink">清代臺灣移民史圖鑑</h3>
+                        <p class="text-xs text-inkLight">在遊戲中經歷事件或達成結局即可解鎖詞條（已自動存檔）</p>
+                    </div>
+                </div>
+                <button onclick="closeEncyclopedia()" class="w-9 h-9 rounded-full bg-ink/10 hover:bg-stampRed hover:text-white font-bold text-lg flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 詞條列表 -->
+            <div id="codex-grid" class="flex-1 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
+                <!-- 由 JS 動態生成 10 個歷史詞條 -->
+            </div>
+
+            <div class="pt-3 mt-3 border-t border-ink/15 flex items-center justify-between text-xs">
+                <button onclick="resetCodexProgress()" class="text-inkLight hover:text-stampRed underline">
+                    重置圖鑑紀錄（課堂演示用）
+                </button>
+                <button onclick="closeEncyclopedia()" class="bg-ink text-paper font-bold px-5 py-2 rounded-xl hover:bg-inkLight transition">
+                    返回遊戲
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. Web Audio API 內建合成音效系統（無需外部音檔）
+           ========================================================================== */
+        const SoundEngine = {
+            ctx: null,
+            muted: false,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            // 正面收益：清脆高音雙音符
+            playPositive() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.26);
+                });
+            },
+            // 負面扣分：低沉下降音效
+            playNegative() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.exponentialRampToValueAtTime(85, now + 0.32);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            },
+            // 死亡/失敗結局：低沉大鼓聲
+            playDrumEnding() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                [0, 0.28].forEach((offset, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(i === 0 ? 110 : 75, now + offset);
+                    osc.frequency.exponentialRampToValueAtTime(32, now + offset + 0.55);
+                    gain.gain.setValueAtTime(0.45, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.6);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.62);
+                });
+            },
+            // 通關勝利：古風五聲音階上行
+            playVictory() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+                    gain.gain.setValueAtTime(0.2, now + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.1);
+                    osc.stop(now + idx * 0.1 + 0.42);
+                });
+            },
+            // 解鎖圖鑑音效
+            playUnlock() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, now);
+                osc.frequency.setValueAtTime(1318.51, now + 0.09);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            }
+        };
+
+        function toggleSound() {
+            SoundEngine.muted = !SoundEngine.muted;
+            document.getElementById('sound-toggle-btn').textContent = SoundEngine.muted ? '🔇' : '🔊';
+        }
+
+        /* ==========================================================================
+           2. 歷史詞條圖鑑資料庫 (10 個國中小核心詞條)
+           ========================================================================== */
+        const CODEX_ENTRIES = [
+            {
+                id: 'black_water',
+                title: '黑水溝',
+                era: '清領前期 · 渡海險阻',
+                icon: '🌊',
+                desc: '指臺灣海峽中水流最湍急、顏色深黑的澎湖水道。當時帆船簡陋，季節風向不定，許多移民葬身海底，留下「十去六死三留一回頭」的俗諺。'
+            },
+            {
+                id: 'ban_policy',
+                title: '渡臺禁令',
+                era: '康熙至乾隆年間',
+                icon: '📜',
+                desc: '清廷為防範臺灣再次成為反清基地，規定渡臺者須申請「照單」，且嚴禁攜帶家眷（不准攜眷），導致早期臺灣男女比例嚴重失衡。'
+            },
+            {
+                id: 'ketou',
+                title: '客頭偷渡',
+                era: '清領前期 · 非法移民',
+                icon: '⛵',
+                desc: '因官方「照單」難以申請，許多貧民花錢找專辦偷渡的「客頭」，躲在狹窄船艙偷渡來臺。有時黑心船夫甚至在沙洲欺騙乘客下船，導致漲潮溺斃（俗稱「放生」）。'
+            },
+            {
+                id: 'miasma',
+                title: '瘴癘之氣',
+                era: '拓墾初期 · 水土不服',
+                icon: '🦟',
+                desc: '早期臺灣尚未開發，森林茂密、蚊蟲滋生，移民常感染瘧疾、登革熱等傳染病，古人誤以為是山林毒氣所致，稱為「瘴癘」。'
+            },
+            {
+                id: 'babao_canal',
+                title: '八堡圳',
+                era: '康熙五十八年 (1719)',
+                icon: '🏞️',
+                desc: '由施世榜出資、林先生設計的水利工程，引濁水溪水灌溉彰化平原八個堡，讓荒地變成良田，使臺灣成為「清朝糧倉」。'
+            },
+            {
+                id: 'earth_ox',
+                title: '土牛紅線',
+                era: '乾隆年間 · 番界政策',
+                icon: '🚧',
+                desc: '清廷為避免漢人越界開墾原住民土地引發衝突，在山腳挖掘深溝、堆土成丘（形似臥牛，稱「土牛」），並在地圖畫紅線作為原漢分界。'
+            },
+            {
+                id: 'luohanjiao',
+                title: '羅漢腳',
+                era: '清代臺灣社會現象',
+                icon: '🥢',
+                desc: '受《渡臺禁令》影響，早期來臺漢人多為單身男性。其中無田產、無妻室、居無定所、打零工維生的遊民，被稱為「羅漢腳」，容易成為治安隱憂。'
+            },
+            {
+                id: 'xiedou',
+                title: '分類械鬥',
+                era: '乾隆至咸豐年間',
+                icon: '⚔️',
+                desc: '不同祖籍（如泉州人對漳州人、閩南人對客家人）的移民，為了爭奪水源、土地或商業利益，常以宗族與同鄉為號召爆發大規模武裝衝突。'
+            },
+            {
+                id: 'jiaoshang',
+                title: '郊商（行郊）',
+                era: '清代臺灣商業組織',
+                icon: '🏮',
+                desc: '清代臺灣與中國大陸對渡貿易的同業公會，例如府城三郊、鹿港泉郊。郊商輸出稻米與蔗糖，輸入布匹與日用品，是當時地方最有財力的領袖。'
+            },
+            {
+                id: 'worship_circle',
+                title: '祭祀圈與地方信仰',
+                era: '清代社會整合力量',
+                icon: '⛩️',
+                desc: '移民將家鄉神明（如媽祖、保生大帝、三山國王）迎請來臺。廟宇不僅是信仰中心，更是同鄉團結議事、調解糾紛的重要場所。'
+            }
+        ];
+
+        /* ==========================================================================
+           3. 三階段 20 回合完整事件題庫 (1780 - 1799)
+           ========================================================================== */
+        const EVENT_DECK = [
+            // --- 第一階段：橫渡黑水溝 (回合 1 ~ 5) ---
+            {
+                round: 1,
+                stage: '第一階段：橫渡黑水溝',
+                tag: '1780年 · 福建廈門港',
+                icon: '⛵',
+                title: '唐山過台灣，心肝結歸丸',
+                desc: '乾隆四十五年，家鄉田地貧瘠難以為繼。你想渡海前往臺灣謀生，但清廷頒布《渡臺禁令》，申請官方「照單」既貴又繁瑣。',
+                unlockId: 'ban_policy',
+                knowledge: {
+                    title: '為什麼清朝要頒布《渡臺禁令》？',
+                    content: '清廷剛把臺灣納入版圖時，擔心臺灣再次成為反清復明（如鄭成功時期）的基地，因此實行嚴格的「渡臺禁令」。想去臺灣的人必須先向官府申請「照單」（類似現代的護照與良民證），而且手續非常麻煩又花錢，導致許多窮人只好冒險偷渡。',
+                    tip: '想想看：如果你是當時吃不飽的窮苦農民，會選擇合法但花大錢，還是冒險偷渡呢？'
+                },
+                left: {
+                    text: '花重金託人申請合法「照單」',
+                    delta: { health: 0, money: -20, clan: 0, gov: +15 },
+                    feedback: '荷包大失血，但你拿到了合法通行證，心裡踏實許多！'
+                },
+                right: {
+                    text: '找「客頭」包辦偷渡上船',
+                    delta: { health: -10, money: -5, clan: +5, gov: -20 },
+                    feedback: '你躲在悶熱臭氣沖天的船艙底偷渡，省了錢卻成了官府眼中的黑戶！',
+                    unlockId: 'ketou'
+                }
+            },
+            {
+                round: 2,
+                stage: '第一階段：橫渡黑水溝',
+                tag: '1781年 · 離別碼頭',
+                icon: '👨‍👩‍👦',
+                title: '妻兒哭喊想同行',
+                desc: '臨行前，年輕的妻子抱著幼子在碼頭邊淚流滿面，懇求你帶他們一起去臺灣團聚。但清廷嚴格執行「不准攜眷」的禁令。',
+                unlockId: 'ban_policy',
+                knowledge: {
+                    title: '「有唐山公，無唐山媽」的由來',
+                    content: '《渡臺禁令》中有一條非常嚴格的規定：「渡臺者不得攜帶家眷」。清廷希望把妻兒留在中國大陸當人質，讓移民不敢在臺灣造反。這導致早期臺灣漢人男性極多、女性極少，許多漢人男子便與平埔族女性通婚，留下「有唐山公，無唐山媽」的俗諺。',
+                    tip: '討論看看：一個社會如果單身男性遠多於女性，可能會帶來什麼樣的治安或家庭問題？'
+                },
+                left: {
+                    text: '遵守禁令，忍痛獨自一人渡海',
+                    delta: { health: -5, money: +5, clan: -5, gov: +10 },
+                    feedback: '你回頭望著哭泣的妻兒，成為隻身赴臺的單身漢，心中滿是牽掛。'
+                },
+                right: {
+                    text: '冒險將妻兒藏入大木箱偷帶上船',
+                    delta: { health: -15, money: -15, clan: +10, gov: -15 },
+                    feedback: '差點被碼頭官兵搜出！雖然驚險過關，但全家都累病了一場。'
+                }
+            },
+            {
+                round: 3,
+                stage: '第一階段：橫渡黑水溝',
+                tag: '1782年 · 澎湖水道',
+                icon: '🌊',
+                title: '黑水溝的怒濤',
+                desc: '帆船駛入水流湍急、海水深黑的「黑水溝」。突然烏雲密佈，狂風巨浪拍打船身，船艙開始大量進水，同船鄉親驚慌失措！',
+                unlockId: 'black_water',
+                knowledge: {
+                    title: '黑水溝到底有多可怕？',
+                    content: '「黑水溝」指的是澎湖與臺灣本島之間的海域（澎湖水道）。這裡海底深、洋流急，海水在陽光折射下呈現深黑色。早期木造帆船沒有引擎，遇到季風轉向或暗流極易翻船，因此流傳著「十去，六死、三留、一回頭」的悲慘說法。',
+                    tip: '思考看看：為什麼即使冒著「六死」的風險，當時還是有成千上萬的福建、廣東人想來臺灣？'
+                },
+                left: {
+                    text: '帶頭號召同鄉鄉親一起舀水穩住船身',
+                    delta: { health: -15, money: 0, clan: +15, gov: 0 },
+                    feedback: '大家同舟共濟拚命舀水，終於撐過暴風雨，同鄉情誼更加深厚！'
+                },
+                right: {
+                    text: '抱緊自己的行李箱並向媽祖祈禱',
+                    delta: { health: -5, money: +5, clan: -15, gov: 0 },
+                    feedback: '你保住了隨身盤纏，但同鄉覺得你只顧自己，對你頗有微詞。'
+                }
+            },
+            {
+                round: 4,
+                stage: '第一階段：橫渡黑水溝',
+                tag: '1783年 · 臺灣西岸外海',
+                icon: '🏝️',
+                title: '沙洲「放生」危機',
+                desc: '夜色昏暗，船夫指著遠處黑影喊道：「鹿耳門到了，快下船涉水！」但你發現潮水正在上漲，這似乎是一處遠離陸地的孤立沙洲。',
+                unlockId: 'ketou',
+                knowledge: {
+                    title: '殘忍的偷渡黑話：「放生」與「餌魚」',
+                    content: '許多偷渡船為了躲避官兵巡邏，不敢靠岸，黑心的「客頭」與船夫會把乘客騙到外海的沙洲上說「到了！快走上岸」，然後立刻開船逃跑。潮水一漲，不會游泳的偷渡客就會被海水淹沒，當時竟被殘忍地稱為「放生」或「種芋」。',
+                    tip: '歷史反思：政府過度嚴格的禁令，有時反而會催生出地下黑市與更危險的偷渡產業。'
+                },
+                left: {
+                    text: '堅持留在船上，聯合眾人逼船夫靠岸',
+                    delta: { health: -5, money: -10, clan: +10, gov: -5 },
+                    feedback: '你們識破了黑心客頭「放生」騙局，多付點銀兩逼船夫把船開進港口！'
+                },
+                right: {
+                    text: '聽信船夫的話，跳入冰冷海水中涉水',
+                    delta: { health: -25, money: -15, clan: 0, gov: 0 },
+                    feedback: '差點被漲潮海水滅頂！好不容易爬上岸，行李全濕、染上重風寒。'
+                }
+            },
+            {
+                round: 5,
+                stage: '第一階段：橫渡黑水溝',
+                tag: '1784年 · 鹿港碼頭',
+                icon: '👮',
+                title: '登岸盤查關卡',
+                desc: '雙腳終於踏上臺灣的土地！港口駐紮著清朝水師兵勇，正在逐一盤查上岸旅客的身分與攜帶物品。',
+                knowledge: {
+                    title: '初到臺灣的避風港：同鄉會館',
+                    content: '早期移民剛踏上人生地不熟的臺灣，往往身無分文又沒有親戚。這時候來自同一個家鄉（如泉州、漳州或廣東）的前輩所組成的「同鄉會館」或廟宇，就會提供暫住、介紹工作甚至向官府擔保的協助，是移民生存的關鍵人脈。',
+                    tip: '想想看：這是不是跟現代出國留學或工作時，大家會找「同鄉會」互相照應很像呢？'
+                },
+                left: {
+                    text: '向同鄉會館求助，請保長出面擔保',
+                    delta: { health: 0, money: -10, clan: +15, gov: +5 },
+                    feedback: '「在家靠父母，出外靠朋友」，同鄉前輩幫你打點好官府關係，順利安頓。'
+                },
+                right: {
+                    text: '趁夜色從偏僻草叢溜進內陸荒地',
+                    delta: { health: -10, money: +5, clan: -5, gov: -15 },
+                    feedback: '你成功避開盤查省下打點費，卻從此成了沒有戶籍的黑戶流民。'
+                }
+            },
+
+            // --- 第二階段：拓墾與水土不服 (回合 6 ~ 12) ---
+            {
+                round: 6,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1785年 · 中部荒埔',
+                icon: '🦟',
+                title: '可怕的「瘴癘之氣」',
+                desc: '你開始砍伐荒草開墾田地，但臺灣濕熱多蚊蟲，你突然發起高燒、忽冷忽熱，全身無力。鄉親說這是染上了山林「瘴癘之氣」（瘧疾）。',
+                unlockId: 'miasma',
+                knowledge: {
+                    title: '古人說的「瘴癘」其實是什麼病？',
+                    content: '早期臺灣遍布原始森林與沼澤，蚊蟲極多。當時人們還不知道蚊子會傳播瘧疾、登革熱等傳染病，只看到山林清晨常有濃霧，便以為是吸進了有毒的「瘴癘之氣」。當時醫療不發達，染病死亡率非常高。',
+                    tip: '科學小連結：直到 19 世紀末，現代醫學才發現原來是「瘧蚊」叮咬傳染瘧疾，而不是毒霧！'
+                },
+                left: {
+                    text: '花大錢請漢醫抓藥煎煮調理',
+                    delta: { health: +15, money: -20, clan: 0, gov: 0 },
+                    feedback: '良藥苦口利於病，雖然花光積蓄，總算把命從鬼門關拉回來！'
+                },
+                right: {
+                    text: '捨不得花錢，硬撐著繼續下田幹活',
+                    delta: { health: -25, money: +5, clan: 0, gov: 0 },
+                    feedback: '你在田裡昏倒差點喪命，體力大傷，休養了好幾個月才勉強恢復。'
+                }
+            },
+            {
+                round: 7,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1786年 · 墾號招佃',
+                icon: '🌾',
+                title: '向大墾戶承租荒地',
+                desc: '有錢有勢的「墾首」向官府申請了大面積開墾權，正在招募農民（佃戶）開墾。你需要一塊能安身立命的農田。',
+                knowledge: {
+                    title: '清代臺灣的「墾首」與「佃農」制度',
+                    content: '開墾荒地需要大量資金，一般窮苦移民買不起地，通常是由有錢的「墾首」（大租戶）向官府申請墾照，再招募大量移民當「佃農」來幫忙除草整地。農民每年收成後要繳一部分稻穀當租金（大租），換取長久耕種的權利。',
+                    tip: '地理小觀察：臺灣許多地名如「公館」、「頭份」、「墾丁」，都和清代的開墾組織有關喔！'
+                },
+                left: {
+                    text: '簽訂正規合約，每年繳納固定「大租」',
+                    delta: { health: -5, money: -10, clan: +5, gov: +15 },
+                    feedback: '白紙黑字受官府保護，你正式成為有田可耕的佃農，生活漸入佳境。'
+                },
+                right: {
+                    text: '不繳租金，偷偷去山腳無主荒地私墾',
+                    delta: { health: -10, money: +15, clan: 0, gov: -20 },
+                    feedback: '收成全歸自己賺了一筆，但官府已盯上你這塊沒有報稅的「隱田」！'
+                }
+            },
+            {
+                round: 8,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1787年 · 彰化平原大旱',
+                icon: '🏞️',
+                title: '大旱與修築「八堡圳」',
+                desc: '老天半年沒下雨，稻苗快枯死了！地方仕紳號召大家出錢出力，學習先人修築「八堡圳」引濁水溪水灌溉。這是一場需要忍耐的長遠投資。',
+                unlockId: 'babao_canal',
+                knowledge: {
+                    title: '臺灣農業起飛的關鍵：三大水圳',
+                    content: '臺灣原本很多田地只能「看天吃飯」。清代民間集資興建了許多大型水利工程，最著名的包括彰化的「八堡圳」（施世榜出資、神秘的林先生設計竹籠引水法）、臺北的「瑠公圳」與高雄的「曹公圳」。有了水圳後，稻米一年可收成兩次，臺灣成為清朝的大糧倉！',
+                    tip: '經濟思維：修水圳一開始要花很多錢和體力，但長期能帶來豐收，這就是歷史上的「基礎建設投資」。'
+                },
+                left: {
+                    text: '出錢又出力參與修圳（2年後豐收！）',
+                    delta: { health: -15, money: -15, clan: +10, gov: +5 },
+                    investment: { turnsLeft: 2, moneyBonus: 35, label: '八堡圳修築中：將於 2 年後引水大豐收！' },
+                    feedback: '你咬牙出錢又挑土挖圳，雖然現在很辛苦，但兩年後水圳完工將帶來巨大回報！'
+                },
+                right: {
+                    text: '顧好眼前，挑水勉強澆灌自家小菜園',
+                    delta: { health: -5, money: -5, clan: -10, gov: 0 },
+                    feedback: '勉強保住一點收成，但鄉親覺得你缺乏遠見、不願為地方公益出力。'
+                }
+            },
+            {
+                round: 9,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1788年 · 淺山邊界',
+                icon: '🚧',
+                title: '越過「土牛紅線」？',
+                desc: '平原耕地已滿，聽說山腳下「土牛紅線」另一側的番界土地肥沃。清廷嚴禁漢人越界侵墾原住民土地，但利益十分誘人。',
+                unlockId: 'earth_ox',
+                knowledge: {
+                    title: '什麼是「土牛溝」與「紅線」？',
+                    content: '為了防止漢人不斷侵入原住民的獵場與耕地引發流血衝突，清廷在山腳下挖出長長的深溝，並把挖出來的土堆成一座座像臥倒的牛一樣的土堆，稱為「土牛」，在地圖上則用紅筆畫出來，合稱「土牛紅線」。可惜隨著人口暴增，許多漢人還是偷越界開墾。',
+                    tip: '換位思考：從原住民的角度來看，漢人不斷越過土牛紅線開墾，對他們的生活造成了什麼衝擊？'
+                },
+                left: {
+                    text: '嚴守土牛界線，絕不越雷池一步',
+                    delta: { health: 0, money: -5, clan: 0, gov: +15 },
+                    feedback: '你遵守官府禁令，避免了與原住民部落的流血衝突，官府對你頗為放心。'
+                },
+                right: {
+                    text: '偷偷越過土牛溝砍伐樟樹與開墾',
+                    delta: { health: -15, money: +20, clan: +5, gov: -20 },
+                    feedback: '雖然賺了一筆外快，但引發原住民部落抗議，你也成了官府通緝的越界犯！'
+                }
+            },
+            {
+                round: 10,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1789年 · 府城官署',
+                icon: '⚖️',
+                title: '清丈土地與賦稅',
+                desc: '清廷派官員前來清查田畝並徵收田賦。衙役態度傲慢，暗示只要多塞一點「規費」，就可以少報一點田地面積。',
+                knowledge: {
+                    title: '清代臺灣的「隱田」與貪官問題',
+                    content: '清朝派來臺灣的官員任期通常只有三年，部分官員心態是「撈一筆就走」，導致吏治敗壞、亂收規費。而農民為了少繳稅，也常把新開墾的土地藏起來不報稅（稱為「隱田」）。官民之間缺乏信任，往往埋下後來民變的種子。',
+                    tip: '想想看：如果政府稅收公平透明，農民還會想偷偷隱瞞田地嗎？'
+                },
+                left: {
+                    text: '據實申報田畝，按規定繳納正稅',
+                    delta: { health: 0, money: -15, clan: 0, gov: +15 },
+                    feedback: '雖然多繳了些稅銀，但你問心無愧，官府發給了你正式的土地執照。'
+                },
+                right: {
+                    text: '集結同鄉農民抗議苛稅，拒絕配合清丈',
+                    delta: { health: -5, money: +10, clan: +15, gov: -25 },
+                    feedback: '你保住了銀兩並贏得鄉親擁戴，但官府已將你們列為「抗糧刁民」！'
+                }
+            },
+            {
+                round: 11,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1790年 · 颱風過境',
+                icon: '🌪️',
+                title: '秋颱摧毀茅草屋',
+                desc: '強烈颱風橫掃臺灣，狂風暴雨掀翻了你的茅草屋頂，田裡的甘蔗也倒了一大片。災後米價飛漲，村裡人心惶惶。',
+                knowledge: {
+                    title: '先民的抗災智慧：竹管厝',
+                    content: '臺灣夏秋多颱風、又常有地震。早期農民買不起磚瓦，便就地取材用堅韌的竹子做骨架、泥土混合稻草塗牆，蓋出「竹管厝」。竹子有彈性不易震垮，就算被颱風吹倒，鄉親互相幫忙幾天就能重新蓋起來！',
+                    tip: '生活觀察：在缺乏政府救災的年代，鄰里互助為什麼是災後活下來的最大保障？'
+                },
+                left: {
+                    text: '與同鄉互助搭建竹屋，互相分享糧食',
+                    delta: { health: -5, money: -10, clan: +15, gov: 0 },
+                    feedback: '患難見真情！大家互相幫忙修屋頂，迅速度過了災後最艱難的時刻。'
+                },
+                right: {
+                    text: '趁米價大漲，把存糧高價賣給外地商人',
+                    delta: { health: -10, money: +25, clan: -20, gov: -5 },
+                    feedback: '你趁機大賺一筆災難財，但同鄉痛罵你沒有良心，再也不願幫你！'
+                }
+            },
+            {
+                round: 12,
+                stage: '第二階段：拓墾與水土不服',
+                tag: '1791年 · 港口商機',
+                icon: '🏮',
+                title: '與「郊商」做生意',
+                desc: '你的農作收成漸趨穩定。府城與鹿港的「郊商」（兩岸貿易公會）前來收購稻米與蔗糖，準備運往福建銷售。',
+                unlockId: 'jiaoshang',
+                knowledge: {
+                    title: '「一府二鹿三艋舺」與行郊貿易',
+                    content: '清代臺灣盛產稻米與蔗糖，但缺少布匹、藥材與鐵器。因此出現了專門經營兩岸貿易的商人公會，稱為「郊」（或行郊），例如臺南府城三郊、鹿港泉郊。因為貿易興盛，港口城市迅速繁榮，才有「一府（臺南）、二鹿（鹿港）、三艋舺（萬華）」的美稱。',
+                    tip: '貿易小知識：當時臺灣出口農產品（米、糖），進口手工藝品（布匹、瓷器），這就是標準的區域分工貿易！'
+                },
+                left: {
+                    text: '與大郊商簽訂長期供貨契約，價格穩定',
+                    delta: { health: +5, money: +15, clan: 0, gov: +10 },
+                    feedback: '背靠大郊商好乘涼！你的農產品有了穩定銷路，日子越過越寬裕。'
+                },
+                right: {
+                    text: '自己雇小船走私運貨到對岸賺取暴利',
+                    delta: { health: -10, money: +25, clan: 0, gov: -20 },
+                    feedback: '走私利潤驚人，但海巡水師正在嚴查無照商船，風險極高！'
+                }
+            },
+
+            // --- 第三階段：落地生根與衝突 (回合 13 ~ 20) ---
+            {
+                round: 13,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1792年 · 街市酒肆',
+                icon: '🥢',
+                title: '無業遊民「羅漢腳」',
+                desc: '村莊附近聚集了一群無田產、無妻室、打零工維生的單身漢「羅漢腳」。他們常在賭場與酒肆遊蕩，甚至向農戶強索保護費。',
+                unlockId: 'luohanjiao',
+                knowledge: {
+                    title: '「羅漢腳」是怎麼產生的？',
+                    content: '受《渡臺禁令》不能帶家眷影響，早期臺灣有許多沒結婚、沒土地、四處打零工的單身漢，被稱為「羅漢腳」。他們沒有家庭牽掛，一旦沒飯吃或受人挑撥，就很容易參與械鬥或民變，是清代官府最頭痛的社會問題。',
+                    tip: '社會思考：面對邊緣遊民，用「給工作機會」還是「武力驅趕」更能真正解決治安問題？'
+                },
+                left: {
+                    text: '雇用他們來農忙幫工，給口飯吃安撫他們',
+                    delta: { health: +5, money: -15, clan: +10, gov: +5 },
+                    feedback: '你給了這些羅漢腳一條生路，他們感激你的照顧，成為村裡的幫手。'
+                },
+                right: {
+                    text: '組織宗族壯丁拿棍棒把他們趕出村莊',
+                    delta: { health: -5, money: 0, clan: +10, gov: -5 },
+                    feedback: '雖然暫時趕走了他們，但這群走投無路的羅漢腳對你們懷恨在心。'
+                }
+            },
+            {
+                round: 14,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1793年 · 村莊廟埕',
+                icon: '⛩️',
+                title: '興建地方信仰中心',
+                desc: '大家在臺灣逐漸落地生根，鄉親提議集資興建一座「媽祖廟」（或王爺廟），作為全庄祈求平安與議事的中心。',
+                unlockId: 'worship_circle',
+                knowledge: {
+                    title: '神明跟著移民過海：原鄉信仰與祭祀圈',
+                    content: '移民渡海時常把家鄉神明的香火帶在身上保平安。例如泉州人多信奉保生大帝、漳州人信奉開漳聖王、客家人信奉三山國王，而「媽祖」更是所有渡海人的共同守護神。廟宇蓋好後，就成了村莊開會、做生意、辦慶典的「祭祀圈」中心。',
+                    tip: '文化連結：你們家附近有超過百年的老廟嗎？拜的是哪一位神明呢？這往往藏著祖先來自哪裡的線索！'
+                },
+                left: {
+                    text: '慷慨解囊捐建廟宇，凝聚地方祭祀圈',
+                    delta: { health: +5, money: -15, clan: +15, gov: +5 },
+                    feedback: '廟宇落成香火鼎盛，你成為地方敬重的頭人，鄉親更加團結！'
+                },
+                right: {
+                    text: '婉拒捐款，把銀兩留著自己買新田地',
+                    delta: { health: 0, money: +10, clan: -15, gov: 0 },
+                    feedback: '你的田產增加了，但在地方祭祀圈中被邊緣化，說話沒人理睬。'
+                }
+            },
+            {
+                round: 15,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1794年 · 搶水風波',
+                icon: '⚔️',
+                title: '泉漳衝突一觸即發！',
+                desc: '隔壁村莊的另一祖籍移民（泉州/漳州）在深夜偷挖水圳引水，導致你們村的稻田乾涸。族長氣憤地敲響銅鑼，號召全族拿武器去拚命！',
+                unlockId: 'xiedou',
+                knowledge: {
+                    title: '為什麼同鄉團結卻會變成「分類械鬥」？',
+                    content: '早期臺灣官府管轄力量薄弱，移民必須靠同祖籍的鄉親互相保護。但當水源、土地或商業利益發生衝突時，強烈的「自己人意識」反而會演變成不同祖籍（泉州人 vs. 漳州人、閩南人 vs. 客家人）的大規模武裝火拚，稱為「分類械鬥」，常造成村毀人亡！',
+                    tip: '遊戲提醒：就像遊戲中的「宗族」數值一樣，團結是力量，但過度排外膨脹（衝到100）就會釀成大禍！'
+                },
+                left: {
+                    text: '高喊「同鄉不能被欺負」，帶頭衝去械鬥！',
+                    delta: { health: -15, money: -10, clan: +25, gov: -15 },
+                    feedback: '宗族凝聚力瞬間飆升！但請小心——宗族勢力若過度膨脹(達100)將引發全面慘烈械鬥！'
+                },
+                right: {
+                    text: '請出媽祖廟主委與地方仕紳出面調解',
+                    delta: { health: 0, money: -5, clan: -10, gov: +15 },
+                    feedback: '在神明與官府見證下雙方重新分配水源，雖然部分族人嫌你軟弱，但保住了和平！'
+                }
+            },
+            {
+                round: 16,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1795年 · 動盪年代',
+                icon: '🔥',
+                title: '秘密會社「天地會」招攬',
+                desc: '清代臺灣吏治腐敗，貪官污吏橫行，民間秘密結社「天地會」暗中串連，邀請你加入「反清復明」起義（類似林爽文事件）。',
+                knowledge: {
+                    title: '「三年一小反，五年一大亂」的清代民變',
+                    content: '清代臺灣因官員貪汙、治安不佳，加上秘密會社「天地會」流傳，爆發過數十次民變。其中規模最大的是乾隆五十一年的「林爽文事件」（以及早期的朱一貴事件、後期的戴潮春事件）。戰火波及全臺，許多無辜百姓的田園與家園都在戰亂中焚毀。',
+                    tip: '歷史觀察：清廷在鎮壓林爽文事件後，為了感謝協助平亂的義民，還特別賜給新竹義民廟「褒忠」匾額喔！'
+                },
+                left: {
+                    text: '拒絕加入，緊閉大門保護家人與田產',
+                    delta: { health: 0, money: -5, clan: -5, gov: +15 },
+                    feedback: '你明哲保身遠離戰火，官府嘉獎你們村莊安分守己。'
+                },
+                right: {
+                    text: '熱血沸騰加入會黨，抗擊貪官污吏！',
+                    delta: { health: -15, money: -10, clan: +15, gov: -30 },
+                    feedback: '清廷大軍隨後前來鎮壓，你被列為叛亂分子，處境變得極度危險！'
+                }
+            },
+            {
+                round: 17,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1796年 · 瘟疫蔓延',
+                icon: '🏥',
+                title: '港口商船帶來疫病',
+                desc: '夏季酷熱，港口商船帶來了嚴重的霍亂疫情，許多村民上吐下瀉。村裡藥材嚴重短缺，人心惶惶。',
+                knowledge: {
+                    title: '清代臺灣的瘟疫與「王爺信仰」',
+                    content: '清代港口貿易頻繁，但也常隨商船傳入霍亂、天花、鼠疫等可怕的傳染病。當時沒有抗生素與疫苗，除了向中藥行購買漢藥調理，民間也發展出「燒王船」送瘟神的王爺信仰，祈求神明把病魔帶離村莊，給予人們極大的心理安慰。',
+                    tip: '想想看：在醫療不發達的時代，地方仕紳出錢買藥（慈善救濟）對村莊凝聚力有多重要？'
+                },
+                left: {
+                    text: '出錢向郊商高價採購藥材免費分發鄉親',
+                    delta: { health: +10, money: -20, clan: +15, gov: +10 },
+                    feedback: '你的義舉救了許多鄉親，大家對你感恩戴德，村莊順利度過瘟疫！'
+                },
+                right: {
+                    text: '帶著家人躲到山區親戚家避疫',
+                    delta: { health: +10, money: -5, clan: -15, gov: 0 },
+                    feedback: '你保住了全家健康，但村裡鄉親覺得你在危難時拋棄了大家。'
+                }
+            },
+            {
+                round: 18,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1797年 · 家族傳承',
+                icon: '📚',
+                title: '設立村莊「私塾」',
+                desc: '村裡的孩子越來越多，不再只是整天在田裡打滾。大家討論是否要聘請一位從唐山來的落第秀才，在廟裡開設私塾教孩子讀書識字。',
+                knowledge: {
+                    title: '從武風盛行到文教興起：私塾與書院',
+                    content: '移墾初期大家忙著求生存，讀書人很少。到了乾隆、嘉慶年間，經濟富裕起來，許多家族開始興建私塾、捐助書院（如臺南的海東書院、彰化的白沙書院），鼓勵子弟參加科舉考試。這代表臺灣社會正從動盪的「拓墾期」走向重視文化的「文治期」。',
+                    tip: '思考看看：為什麼有錢的開墾家族，到了第二、三代通常都會非常重視讓孩子讀書考功名？'
+                },
+                left: {
+                    text: '出資聘請老師，讓村裡子弟讀書考科舉',
+                    delta: { health: 0, money: -15, clan: +10, gov: +15 },
+                    feedback: '「萬般皆下品，惟有讀書高」，村裡有了文風，官府也對你們刮目相看！'
+                },
+                right: {
+                    text: '讀書不能當飯吃，讓孩子繼續下田幫忙',
+                    delta: { health: +5, money: +15, clan: -5, gov: -5 },
+                    feedback: '家裡多了勞動力收成增加，但族裡長輩感嘆後代難以出人頭地。'
+                }
+            },
+            {
+                round: 19,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1798年 · 械鬥餘波',
+                icon: '🥁',
+                title: '迎神賽會的暗潮',
+                desc: '一年一度的迎神賽會熱鬧登場，但隔壁閩粵村莊的陣頭在狹窄街道相遇，雙方年輕人互不相讓，眼看又要演變成大規模分類械鬥！',
+                unlockId: 'xiedou',
+                knowledge: {
+                    title: '化干戈為玉帛：從「拚械鬥」到「拚陣頭」',
+                    content: '經過無數次慘烈的分類械鬥後，臺灣先民逐漸體會到打打殺殺只會兩敗俱傷。到了清領後期，許多不同祖籍的村莊開始轉變競爭方式——不再拿刀槍火拚，而是改成在迎神賽會時比誰的「陣頭」最華麗、音樂（南管北管）最好聽，也就是用和平的文化競賽取代流血衝突！',
+                    tip: '生活連結：現代臺灣熱鬧的媽祖遶境、藝陣表演，其實蘊含了先民從衝突走向融合的歷史智慧。'
+                },
+                left: {
+                    text: '立刻喝止自家年輕人，主動讓道化解衝突',
+                    delta: { health: 0, money: -5, clan: -15, gov: +15 },
+                    feedback: '你壓下了年輕人的火氣，避免了一場流血慘劇，展現了成熟的領袖風範。'
+                },
+                right: {
+                    text: '面子不能輸！號召全族子弟上前助陣！',
+                    delta: { health: -15, money: -10, clan: +20, gov: -20 },
+                    feedback: '雙方大打出手！你的宗族聲勢暴漲，但也站在了毀滅性械鬥的懸崖邊！'
+                }
+            },
+            {
+                round: 20,
+                stage: '第三階段：落地生根與衝突',
+                tag: '1799年 · 嘉慶四年 · 二十載風雨',
+                icon: '🏡',
+                title: '落葉歸根，還是落地生根？',
+                desc: '轉眼間你來到臺灣已經整整二十年了！當年的年輕小伙子如今已兩鬢斑白。看著眼前綠油油的稻田與熱鬧的庄頭，你決定如何安度晚年？',
+                knowledge: {
+                    title: '歷史的轉折：從「唐山客」到「臺灣人」',
+                    content: '早期移民來臺多半抱著「賺了錢就回唐山老家」的過客心態。但經過二、三十年辛勤開墾，成家立業、修建水圳與廟宇後，這片土地成為真正的家鄉。歷史學家稱這個過程為「土著化（在地化）」，移民不再只是過客，而是世代定居的「開臺先民」。',
+                    tip: '總結回顧：走完這 20 年的生存旅程，你覺得清代移民在臺灣活下來最需要具備哪一種特質？'
+                },
+                left: {
+                    text: '將家業傳給在臺出生的子孫，正式在臺落地生根',
+                    delta: { health: +5, money: +5, clan: +5, gov: +10 },
+                    feedback: '你從「唐山客」成為真正的「開臺先民」，子孫世世代代在這片土地繁衍！'
+                },
+                right: {
+                    text: '變賣部分田產捐修地方橋樑，留下美名',
+                    delta: { health: +5, money: -10, clan: +10, gov: +15 },
+                    feedback: '你造福鄉里留下好名聲，成為地方志書上記載的開墾先賢！'
+                }
+            }
+        ];
+
+        /* ==========================================================================
+           4. 結局判定與歷史百科對照表
+           ========================================================================== */
+        const ENDINGS = {
+            health_zero: {
+                stamp: '客死異鄉',
+                icon: '🪦',
+                title: '魂斷瘴癘之鄉',
+                desc: '長年的勞累、海難風寒與臺灣濕熱的瘴癘之氣徹底擊垮了你的身體。在醫療缺乏的年代，你未能等到家鄉親人團聚便病逝異鄉。',
+                term: '瘴癘之氣與渡海風險',
+                note: '清代移民渡臺不僅要面對「十去六死」的黑水溝海難，登岸後更常因水土不服感染瘧疾等傳染病（古稱「瘴癘」），許多開墾先民因此客死他鄉。',
+                unlockId: 'miasma'
+            },
+            money_zero: {
+                stamp: '貧病交迫',
+                icon: '🥢',
+                title: '流落街頭的「羅漢腳」',
+                desc: '你的銀兩耗盡、田產盡失，在臺灣既無固定工作也無妻室家業，只能與其他單身遊民在廟口與街頭打零工度日，成為官府眼中的治安隱憂。',
+                term: '羅漢腳',
+                note: '受《渡臺禁令》禁止攜眷影響，清代臺灣有大量單身男性移民。其中無田產、無妻室、居無定所的遊民被稱為「羅漢腳」，常成為動亂與械鬥的參與者。',
+                unlockId: 'luohanjiao'
+            },
+            clan_zero: {
+                stamp: '孤立無援',
+                icon: '🍂',
+                title: '無依無靠的異鄉人',
+                desc: '在充滿競爭與衝突的清代拓墾社會中，你失去了同鄉與宗族的支持。田地與水源被強勢豪強侵占卻無人替你出頭，最終被迫黯然離開。',
+                term: '原鄉認同與祭祀圈',
+                note: '清代漢人移民初到臺灣，面對陌生環境與治安不彰，必須依靠同祖籍（如泉州、漳州、客家）與同姓宗族互相扶持，才能在臺灣站穩腳跟。',
+                unlockId: 'worship_circle'
+            },
+            clan_hundred: {
+                stamp: '械鬥慘敗',
+                icon: '⚔️',
+                title: '慘烈的「分類械鬥」',
+                desc: '【宗族勢力過度膨脹（達100）！】你所屬的宗族與同鄉勢力過於強大且好戰，為爭奪水源與地盤與鄰庄爆發大規模「分類械鬥」，雙方村莊焚毀、死傷慘重，家業毀於一旦！',
+                term: '分類械鬥',
+                note: '清代臺灣最嚴重的社會問題之一！不同祖籍（泉漳械鬥、閩粵械鬥）或同業團體常因細故演變成大規模武裝火拚，造成無數人命與財產損失，直到後期才逐漸轉化為「拚陣頭、賽大豬」的和平競賽。',
+                unlockId: 'xiedou'
+            },
+            gov_zero: {
+                stamp: '清廷通緝',
+                icon: '⛓️',
+                title: '觸犯禁令遭官府逮捕',
+                desc: '你多次偷渡、越界私墾或抗糧聚眾，官府積怨已深，派出大批衙役與綠營兵勇將你圍捕入獄，判處重刑押解回原籍！',
+                term: '渡臺禁令與土牛紅線',
+                note: '清廷為防範臺灣動亂，制定了《渡臺禁令》、禁止越過「土牛紅線」侵墾原住民土地，並嚴厲鎮壓抗稅與民變。一旦觸犯重罪，往往面臨抄家與遣返的命運。',
+                unlockId: 'earth_ox'
+            },
+            victory: {
+                stamp: '開臺先賢',
+                icon: '🏆',
+                title: '落地生根：開臺拓墾先民！',
+                desc: '恭喜你！你憑藉著智慧與韌性，在險惡的黑水溝、瘴癘疾病、官府禁令與族群衝突之間取得平衡，成功在臺灣存活 20 年並開枝散葉！',
+                term: '從「唐山客」到「臺灣人」',
+                note: '18 世紀末（乾隆至嘉慶年間），隨著水圳興修、貿易興盛與地方廟宇祭祀圈的建立，清代漢人移民逐漸從「暫居賺錢的過客」轉變為在此安居樂業的「在地人」。',
+                unlockId: 'worship_circle'
+            }
+        };
+
+        /* ==========================================================================
+           5. 遊戲核心狀態與控制邏輯
+           ========================================================================== */
+        let gameState = {
+            turn: 1, // 1 ~ 20
+            stats: { health: 50, money: 50, clan: 50, gov: 50 },
+            investment: null, // { turnsLeft: number, moneyBonus: number, label: string }
+            hasReadKnowledgeThisTurn: false, // 追蹤本回合是否已閱讀背景小知識（防重複刷血）
+            isTransitioning: false,
+            isGameOver: false,
+            autoNextTimeout: null,
+            unlockedCodex: []
+        };
+
+        // 從 localStorage 讀取圖鑑進度
+        function loadCodex() {
+            try {
+                const saved = localStorage.getItem('blackwater_1780_codex');
+                if (saved) {
+                    gameState.unlockedCodex = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('無法讀取 localStorage', e);
+            }
+            updateCodexCounter();
+        }
+
+        function saveCodex() {
+            try {
+                localStorage.setItem('blackwater_1780_codex', JSON.stringify(gameState.unlockedCodex));
+            } catch (e) {
+                console.warn('無法儲存 localStorage', e);
+            }
+            updateCodexCounter();
+        }
+
+        function updateCodexCounter() {
+            const el = document.getElementById('codex-counter');
+            if (el) el.textContent = `${gameState.unlockedCodex.length}/${CODEX_ENTRIES.length}`;
+        }
+
+        // 解鎖歷史詞條並跳出金色提示框
+        function unlockCodexEntry(id) {
+            if (!id || gameState.unlockedCodex.includes(id)) return;
+            const entry = CODEX_ENTRIES.find(item => item.id === id);
+            if (!entry) return;
+
+            gameState.unlockedCodex.push(id);
+            saveCodex();
+            SoundEngine.playUnlock();
+
+            const toast = document.getElementById('unlock-toast');
+            document.getElementById('unlock-toast-title').textContent = entry.title;
+            toast.classList.remove('translate-x-[130%]');
+            toast.classList.add('translate-x-0');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-[130%]');
+            }, 2600);
+        }
+
+        // 開始遊戲（關閉開場 Modal）
+        function startGame() {
+            SoundEngine.init();
+            document.getElementById('intro-modal').classList.add('hidden');
+            renderCurrentTurn();
+        }
+
+        // 1秒重新開局
+        function resetGameInstant() {
+            clearTimeout(gameState.autoNextTimeout);
+            gameState.turn = 1;
+            gameState.stats = { health: 50, money: 50, clan: 50, gov: 50 };
+            gameState.investment = null;
+            gameState.hasReadKnowledgeThisTurn = false;
+            gameState.isTransitioning = false;
+            gameState.isGameOver = false;
+
+            document.getElementById('ending-modal').classList.add('hidden');
+            document.getElementById('knowledge-modal').classList.add('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('investment-banner').classList.add('hidden');
+            clearPreview();
+            updateHUD(null);
+            renderCurrentTurn();
+            SoundEngine.playPositive();
+        }
+
+        // 渲染當前回合卡片與進度
+        function renderCurrentTurn() {
+            const cardData = EVENT_DECK[gameState.turn - 1];
+            const year = 1779 + gameState.turn;
+
+            // 重置本回合背景小知識閱讀狀態與按鈕樣式
+            gameState.hasReadKnowledgeThisTurn = false;
+            const kBtn = document.getElementById('knowledge-btn');
+            const kLabel = document.getElementById('knowledge-btn-label');
+            const kBadge = document.getElementById('knowledge-reward-badge');
+            kBtn.className = 'knowledge-pulse flex items-center gap-1.5 bg-gradient-to-r from-[#FFF7DF] to-[#F5E1A4] hover:from-[#F5E1A4] hover:to-[#EBD080] text-ink border-2 border-goldAccent px-3 py-1 rounded-full text-xs sm:text-sm font-bold shadow-sm transition active:scale-95';
+            kLabel.textContent = '背景小知識';
+            kBadge.className = 'bg-stampRed text-white text-[11px] font-black px-1.5 py-0.2 rounded-full';
+            kBadge.textContent = '❤️+3';
+
+            // 依階段切換插畫圓框背景氛圍
+            const illusFrame = document.getElementById('card-illustration-frame');
+            illusFrame.classList.remove('stage-theme-1', 'stage-theme-2', 'stage-theme-3');
+            if (gameState.turn <= 5) {
+                illusFrame.classList.add('stage-theme-1');
+            } else if (gameState.turn <= 12) {
+                illusFrame.classList.add('stage-theme-2');
+            } else {
+                illusFrame.classList.add('stage-theme-3');
+            }
+
+            // 更新階段與進度條
+            document.getElementById('stage-label').textContent = cardData.stage;
+            document.getElementById('year-label').textContent = `${year}年 (第 ${gameState.turn}/20 年)`;
+            document.getElementById('stage-label-mobile').textContent = cardData.stage;
+            document.getElementById('year-label-mobile').textContent = `${year}年 (${gameState.turn}/20)`;
+            document.getElementById('turn-progress').style.width = `${(gameState.turn / 20) * 100}%`;
+
+            // 檢查延遲投資狀態提示
+            const invBanner = document.getElementById('investment-banner');
+            if (gameState.investment && gameState.investment.turnsLeft > 0) {
+                invBanner.classList.remove('hidden');
+                document.getElementById('investment-text').textContent = 
+                    `八堡圳修築中：將於 ${gameState.investment.turnsLeft} 年後引水大豐收！`;
+            } else {
+                invBanner.classList.add('hidden');
+            }
+
+            // 更新卡片內容
+            document.getElementById('card-tag').textContent = cardData.tag;
+            document.getElementById('card-illustration').textContent = cardData.icon;
+            document.getElementById('card-title').textContent = cardData.title;
+            document.getElementById('card-desc').textContent = cardData.desc;
+            document.getElementById('btn-left-text').textContent = cardData.left.text;
+            document.getElementById('btn-right-text').textContent = cardData.right.text;
+
+            // 解鎖卡片預設歷史詞條
+            if (cardData.unlockId) {
+                unlockCodexEntry(cardData.unlockId);
+            }
+        }
+
+        /* ==========================================================================
+           5.5 史料錦囊（背景小知識）開啟與閱讀加體力獎勵
+           ========================================================================== */
+        function openKnowledgeModal() {
+            if (gameState.isTransitioning || gameState.isGameOver) return;
+            const cardData = EVENT_DECK[gameState.turn - 1];
+            if (!cardData || !cardData.knowledge) return;
+
+            document.getElementById('knowledge-modal-title').textContent = cardData.knowledge.title;
+            document.getElementById('knowledge-modal-content').textContent = cardData.knowledge.content;
+            document.getElementById('knowledge-modal-tip').textContent = cardData.knowledge.tip;
+
+            const bonusBanner = document.getElementById('knowledge-bonus-banner');
+            const bonusText = document.getElementById('knowledge-bonus-text');
+
+            if (!gameState.hasReadKnowledgeThisTurn) {
+                gameState.hasReadKnowledgeThisTurn = true;
+                const healAmount = 3;
+                const prevHealth = gameState.stats.health;
+                gameState.stats.health = Math.min(100, prevHealth + healAmount);
+                const actualHeal = gameState.stats.health - prevHealth;
+
+                SoundEngine.playPositive();
+                if (actualHeal > 0) {
+                    updateHUD({ health: actualHeal });
+                    bonusText.textContent = `認真閱讀歷史背景，獲得生存智慧！體力 +${actualHeal} ❤️`;
+                } else {
+                    bonusText.textContent = `體力目前已達滿值 (100)，繼續保持這份好學精神！`;
+                }
+                bonusBanner.className = 'mb-3 bg-jadeGreen/15 border border-jadeGreen/40 text-jadeGreen rounded-xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center gap-2';
+
+                // 更新卡片上的小知識按鈕為「已閱讀」樣式
+                const kBtn = document.getElementById('knowledge-btn');
+                const kLabel = document.getElementById('knowledge-btn-label');
+                const kBadge = document.getElementById('knowledge-reward-badge');
+                kBtn.className = 'flex items-center gap-1.5 bg-jadeGreen/15 hover:bg-jadeGreen/25 text-jadeGreen border border-jadeGreen/50 px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition active:scale-95';
+                kLabel.textContent = '再看小知識';
+                kBadge.className = 'bg-jadeGreen text-white text-[11px] font-black px-1.5 py-0.2 rounded-full';
+                kBadge.textContent = '✓已領';
+            } else {
+                bonusText.textContent = `本回合的閱讀體力獎勵已領取，歡迎老師與同學隨時重複查閱解說！`;
+                bonusBanner.className = 'mb-3 bg-paperDark/80 border border-ink/20 text-inkLight rounded-xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center gap-2';
+            }
+
+            document.getElementById('knowledge-modal').classList.remove('hidden');
+        }
+
+        function closeKnowledgeModal() {
+            document.getElementById('knowledge-modal').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           6. 決策前預覽（Hover / 觸控 / 拖曳亮起大小光點）
+           ========================================================================== */
+        function previewChoice(side) {
+            if (gameState.isTransitioning || gameState.isGameOver) return;
+            const cardData = EVENT_DECK[gameState.turn - 1];
+            const delta = side === 'left' ? cardData.left.delta : cardData.right.delta;
+
+            ['health', 'money', 'clan', 'gov'].forEach(key => {
+                const dot = document.getElementById(`dot-${key}`);
+                const change = Math.abs(delta[key] || 0);
+                if (change === 0) {
+                    dot.className = 'rounded-full bg-goldAccent transition-all duration-150 opacity-0 w-0 h-0';
+                } else if (change <= 10) {
+                    // 小光點：微幅變動
+                    dot.className = 'rounded-full bg-goldAccent shadow-[0_0_8px_#C59B27] transition-all duration-150 opacity-100 w-2 h-2 preview-dot-active';
+                } else {
+                    // 大光點：劇烈變動
+                    dot.className = 'rounded-full bg-stampRed shadow-[0_0_10px_#B83B2B] transition-all duration-150 opacity-100 w-3.5 h-3.5 preview-dot-active';
+                }
+            });
+        }
+
+        function clearPreview() {
+            ['health', 'money', 'clan', 'gov'].forEach(key => {
+                const dot = document.getElementById(`dot-${key}`);
+                dot.className = 'rounded-full bg-goldAccent transition-all duration-150 opacity-0 w-0 h-0';
+            });
+        }
+
+        /* ==========================================================================
+           7. 決策執行與 0.5 秒內極致及時回饋
+           ========================================================================== */
+        function makeChoice(side) {
+            if (gameState.isTransitioning || gameState.isGameOver) return;
+            gameState.isTransitioning = true;
+            clearPreview();
+
+            const cardData = EVENT_DECK[gameState.turn - 1];
+            const choice = side === 'left' ? cardData.left : cardData.right;
+
+            // 若選項有專屬解鎖詞條（例如客頭偷渡）
+            if (choice.unlockId) {
+                unlockCodexEntry(choice.unlockId);
+            }
+
+            // 計算本回合總變動量
+            const actualDelta = { ...choice.delta };
+
+            // 處理投資啟動（如八堡圳）
+            if (choice.investment) {
+                gameState.investment = { ...choice.investment };
+            } else if (gameState.investment && gameState.investment.turnsLeft > 0) {
+                gameState.investment.turnsLeft -= 1;
+                if (gameState.investment.turnsLeft === 0) {
+                    // 投資到期大豐收！
+                    actualDelta.money = (actualDelta.money || 0) + gameState.investment.moneyBonus;
+                    choice.feedback += ` 【八堡圳完工通水！農田大豐收，銀兩額外 +${gameState.investment.moneyBonus}！】`;
+                    gameState.investment = null;
+                }
+            }
+
+            // 套用數值並判斷是否有負面劇烈衝擊
+            let hasNegativeShock = false;
+            let totalNetChange = 0;
+
+            ['health', 'money', 'clan', 'gov'].forEach(key => {
+                const d = actualDelta[key] || 0;
+                totalNetChange += d;
+                if (d <= -15 || (key === 'health' && d < 0)) {
+                    hasNegativeShock = true;
+                }
+                gameState.stats[key] = Math.max(0, Math.min(100, gameState.stats[key] + d));
+            });
+
+            // 更新頂部 HUD 並顯示飄浮數字 (+15 / -20)
+            updateHUD(actualDelta);
+
+            // 感官與音效回饋
+            if (hasNegativeShock) {
+                SoundEngine.playNegative();
+                triggerDamageFeedback();
+            } else if (totalNetChange >= 0) {
+                SoundEngine.playPositive();
+            } else {
+                SoundEngine.playNegative();
+            }
+
+            // 顯示即時歷史因果短評
+            const feedbackPanel = document.getElementById('feedback-panel');
+            document.getElementById('feedback-icon').textContent = cardData.icon;
+            document.getElementById('feedback-text').textContent = choice.feedback;
+            feedbackPanel.classList.remove('hidden');
+
+            // 1.5 秒倒數自動進入下一回合
+            let timeLeft = 1.5;
+            const timerBadge = document.getElementById('auto-next-timer');
+            timerBadge.textContent = '1.5s';
+
+            clearTimeout(gameState.autoNextTimeout);
+            gameState.autoNextTimeout = setTimeout(() => {
+                proceedNextTurn();
+            }, 1500);
+        }
+
+        // 更新頂部 HUD 數值條與飄浮加減數字
+        function updateHUD(delta) {
+            ['health', 'money', 'clan', 'gov'].forEach(key => {
+                const val = gameState.stats[key];
+                document.getElementById(`bar-${key}`).style.width = `${val}%`;
+                document.getElementById(`val-${key}`).textContent = val;
+
+                // 宗族接近 80 以上的紅色警戒樣式
+                if (key === 'clan') {
+                    const bar = document.getElementById('bar-clan');
+                    if (val >= 80) {
+                        bar.classList.remove('bg-jadeGreen');
+                        bar.classList.add('bg-stampRed');
+                    } else {
+                        bar.classList.remove('bg-stampRed');
+                        bar.classList.add('bg-jadeGreen');
+                    }
+                }
+
+                // 飄浮數字動畫
+                if (delta && delta[key] && delta[key] !== 0) {
+                    const floatEl = document.getElementById(`float-${key}`);
+                    const d = delta[key];
+                    floatEl.textContent = d > 0 ? `+${d}` : `${d}`;
+                    floatEl.className = `absolute top-6 font-black text-base sm:text-lg z-20 delta-float ${
+                        d > 0 ? 'text-jadeGreen' : 'text-stampRed'
+                    }`;
+                    // 重新觸發 CSS 動畫
+                    void floatEl.offsetWidth;
+                }
+            });
+        }
+
+        // 畫面震動與紅光閃爍
+        function triggerDamageFeedback() {
+            document.body.classList.remove('animate-shake');
+            void document.body.offsetWidth;
+            document.body.classList.add('animate-shake');
+
+            const flash = document.getElementById('damage-flash');
+            flash.classList.remove('flash-red-overlay');
+            void flash.offsetWidth;
+            flash.classList.add('flash-red-overlay');
+        }
+
+        // 進入下一回合或判定結局
+        function proceedNextTurn() {
+            if (!gameState.isTransitioning || gameState.isGameOver) return;
+            clearTimeout(gameState.autoNextTimeout);
+
+            // 1. 優先檢查四大指標是否觸發死亡/失敗結局
+            const s = gameState.stats;
+            if (s.health <= 0) {
+                triggerEnding('health_zero');
+                return;
+            }
+            if (s.money <= 0) {
+                triggerEnding('money_zero');
+                return;
+            }
+            if (s.clan <= 0) {
+                triggerEnding('clan_zero');
+                return;
+            }
+            if (s.clan >= 100) {
+                triggerEnding('clan_hundred');
+                return;
+            }
+            if (s.gov <= 0) {
+                triggerEnding('gov_zero');
+                return;
+            }
+
+            // 2. 檢查是否成功撐過 20 回合 (20年)
+            if (gameState.turn >= 20) {
+                triggerEnding('victory');
+                return;
+            }
+
+            // 3. 平滑進入下一回合
+            gameState.turn += 1;
+            gameState.isTransitioning = false;
+            document.getElementById('feedback-panel').classList.add('hidden');
+            renderCurrentTurn();
+        }
+
+        // 觸發結局印章卡
+        function triggerEnding(endingKey) {
+            gameState.isGameOver = true;
+            gameState.isTransitioning = false;
+            const endData = ENDINGS[endingKey];
+
+            if (endingKey === 'victory') {
+                SoundEngine.playVictory();
+            } else {
+                SoundEngine.playDrumEnding();
+                triggerDamageFeedback();
+            }
+
+            if (endData.unlockId) {
+                unlockCodexEntry(endData.unlockId);
+            }
+
+            const endYear = 1779 + gameState.turn;
+            document.getElementById('ending-stamp').textContent = endData.stamp;
+            document.getElementById('ending-icon').textContent = endData.icon;
+            document.getElementById('ending-title').textContent = endData.title;
+            document.getElementById('ending-years').textContent = 
+                `存活時間：1780年 ～ ${endYear}年（共撐過 ${gameState.turn} 年）`;
+            document.getElementById('ending-desc').textContent = endData.desc;
+            document.getElementById('ending-history-term').textContent = endData.term;
+            document.getElementById('ending-history-note').textContent = endData.note;
+
+            // 印章顏色區分通關與失敗
+            const stampEl = document.getElementById('ending-stamp');
+            if (endingKey === 'victory') {
+                stampEl.style.borderColor = '#2E6B56';
+                stampEl.style.color = '#2E6B56';
+            } else {
+                stampEl.style.borderColor = '#B83B2B';
+                stampEl.style.color = '#B83B2B';
+            }
+
+            document.getElementById('ending-modal').classList.remove('hidden');
+        }
+
+        /* ==========================================================================
+           8. 歷史事件圖鑑 Modal 操作
+           ========================================================================== */
+        function openEncyclopedia() {
+            const grid = document.getElementById('codex-grid');
+            grid.innerHTML = '';
+
+            CODEX_ENTRIES.forEach(entry => {
+                const isUnlocked = gameState.unlockedCodex.includes(entry.id);
+                const card = document.createElement('div');
+                card.className = isUnlocked
+                    ? 'bg-[#FAF6EE] border-2 border-goldAccent rounded-2xl p-3.5 shadow-sm flex flex-col gap-1.5'
+                    : 'bg-paperDark/60 border border-ink/20 rounded-2xl p-3.5 opacity-70 flex flex-col gap-1.5';
+
+                card.innerHTML = isUnlocked
+                    ? `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">${entry.icon}</span>
+                                <h4 class="font-serif font-black text-base text-ink">${entry.title}</h4>
+                            </div>
+                            <span class="text-[11px] font-bold bg-goldAccent/20 text-ink px-2 py-0.5 rounded-full">${entry.era}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-ink/90 leading-relaxed">${entry.desc}</p>
+                    `
+                    : `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl grayscale">🔒</span>
+                                <h4 class="font-serif font-bold text-base text-inkLight">？？？ (尚未解鎖)</h4>
+                            </div>
+                            <span class="text-[11px] text-inkLight">繼續探索歷史事件</span>
+                        </div>
+                        <p class="text-xs text-inkLight">在《黑水溝：1780》做出不同歷史抉擇以解鎖此詞條。</p>
+                    `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('codex-modal').classList.remove('hidden');
+        }
+
+        function closeEncyclopedia() {
+            document.getElementById('codex-modal').classList.add('hidden');
+        }
+
+        function resetCodexProgress() {
+            gameState.unlockedCodex = [];
+            saveCodex();
+            openEncyclopedia();
+        }
+
+        /* ==========================================================================
+           9. 鍵盤左右方向鍵 (← / →) 與卡片左右滑動手勢支援
+           ========================================================================== */
+        document.addEventListener('keydown', (e) => {
+            // 若 Modal 開啟中則不觸發卡片操作
+            if (!document.getElementById('intro-modal').classList.contains('hidden')) {
+                if (e.key === 'Enter' || e.key === ' ') startGame();
+                return;
+            }
+            if (!document.getElementById('knowledge-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    closeKnowledgeModal();
+                }
+                return;
+            }
+            if (!document.getElementById('codex-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeEncyclopedia();
+                return;
+            }
+            if (!document.getElementById('ending-modal').classList.contains('hidden')) {
+                if (e.key === 'Enter' || e.key === ' ') resetGameInstant();
+                return;
+            }
+
+            if (gameState.isTransitioning) {
+                if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    proceedNextTurn();
+                }
+                return;
+            }
+
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                makeChoice('left');
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                makeChoice('right');
+            }
+        });
+
+        // 觸控左右滑動卡片手勢（支援平板與手機滑動預覽與選擇）
+        let touchStartX = 0;
+        const cardEl = document.getElementById('event-card');
+
+        cardEl.addEventListener('touchstart', (e) => {
+            if (gameState.isTransitioning || gameState.isGameOver) return;
+            touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+
+        cardEl.addEventListener('touchmove', (e) => {
+            if (gameState.isTransitioning || gameState.isGameOver) return;
+            const deltaX = e.touches[0].clientX - touchStartX;
+            if (Math.abs(deltaX) > 20) {
+                cardEl.style.transform = `translateX(${deltaX * 0.25}px) rotate(${deltaX * 0.02}deg)`;
+                if (deltaX < -30) previewChoice('left');
+                else if (deltaX > 30) previewChoice('right');
+                else clearPreview();
+            }
+        }, { passive: true });
+
+        cardEl.addEventListener('touchend', (e) => {
+            if (gameState.isTransitioning || gameState.isGameOver) return;
+            const deltaX = e.changedTouches[0].clientX - touchStartX;
+            cardEl.style.transform = '';
+            clearPreview();
+
+            if (deltaX < -85) {
+                makeChoice('left');
+            } else if (deltaX > 85) {
+                makeChoice('right');
+            }
+        });
+
+        // 初始化頁面
+        window.onload = function() {
+            loadCodex();
+            updateHUD(null);
+        };
+    </script>
+</body>
+</html>
